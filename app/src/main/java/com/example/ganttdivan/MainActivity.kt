@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
                     BackHandler(enabled = settingsOpen && !needsToken) { settingsOpen = false }
                     SettingsScreen(state, vm, snackbar, onBack = if (needsToken) null else ({ settingsOpen = false }))
                 } else {
-                    GanttScreen(state, vm, snackbar, onOpenSettings = { settingsOpen = true }, editingEnabled = false)
+                    GanttScreen(state, vm, snackbar, onOpenSettings = { settingsOpen = true })
                 }
             }
         }

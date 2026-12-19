@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -65,6 +66,7 @@ fun SettingsScreen(
     var testResult by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
     val settings = state.settings
+    val focus = LocalFocusManager.current
 
     Scaffold(
         topBar = {
@@ -121,6 +123,7 @@ fun SettingsScreen(
                     Button(
                         enabled = token.isNotBlank(),
                         onClick = {
+                            focus.clearFocus()
                             vm.saveToken(token)
                             token = ""
                             testResult = "Token enregistré, synchronisation…"

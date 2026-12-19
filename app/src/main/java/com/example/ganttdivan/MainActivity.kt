@@ -2,15 +2,21 @@ package com.example.ganttdivan
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ganttdivan.ui.AppViewModel
+import com.example.ganttdivan.ui.GanttScreen
+import com.example.ganttdivan.ui.SettingsScreen
 import com.example.ganttdivan.ui.theme.GanttdIvanTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +25,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GanttdIvanTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                val vm: AppViewModel = viewModel(factory = AppViewModel.Factory)
+                val state by vm.state.collectAsStateWithLifecycle()
+                val snackbar = remember { SnackbarHostState() }
+                var settingsOpen by rememberSaveable { mutableStateOf(false) }
+
+                LaunchedEffect(vm) { vm.events.collect { snackbar.showSnackbar(it) } }
+
+                val needsToken = state.loaded && !state.settings.hasToken
+                if (settingsOpen || needsToken) {
+                    BackHandler(enabled = settingsOpen && !needsToken) { settingsOpen = false }
+                    SettingsScreen(state, vm, snackbar, onBack = if (needsToken) null else ({ settingsOpen = false }))
+                } else {
+                    GanttScreen(state, vm, snackbar, onOpenSettings = { settingsOpen = true }, editingEnabled = false)
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    GanttdIvanTheme {
-        Greeting("Android")
     }
 }

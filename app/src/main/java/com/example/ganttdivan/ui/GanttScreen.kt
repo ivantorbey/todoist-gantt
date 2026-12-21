@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,6 +70,7 @@ fun GanttScreen(
     vm: AppViewModel,
     snackbar: SnackbarHostState,
     onOpenSettings: () -> Unit,
+    onOpenHelp: () -> Unit = {},
     editingEnabled: Boolean = true,
 ) {
     val gantt = rememberGanttState(state.settings.defaultView)
@@ -90,6 +92,7 @@ fun GanttScreen(
                 title = { Text("Todoist Gantt") },
                 actions = {
                     IconButton(onClick = { vm.refresh() }) { Icon(Icons.Default.Refresh, "Actualiser") }
+                    IconButton(onClick = onOpenHelp) { Icon(Icons.Outlined.Info, "Guide d'utilisation") }
                     IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Réglages") }
                 },
             )

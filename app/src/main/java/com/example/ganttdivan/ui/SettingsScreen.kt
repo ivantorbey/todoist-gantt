@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -59,6 +60,7 @@ fun SettingsScreen(
     vm: AppViewModel,
     snackbar: SnackbarHostState,
     onBack: (() -> Unit)?,
+    onOpenHelp: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var token by rememberSaveable { mutableStateOf("") }
@@ -76,6 +78,9 @@ fun SettingsScreen(
                     if (onBack != null) IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Retour")
                     }
+                },
+                actions = {
+                    IconButton(onClick = onOpenHelp) { Icon(Icons.Outlined.Info, "Guide d'utilisation") }
                 },
             )
         },
